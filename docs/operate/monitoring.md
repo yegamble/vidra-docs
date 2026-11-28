@@ -150,7 +150,15 @@ correlation-id chain runs end to end.
 
 ### Retry an upload after a scanner error
 
-From v0.7.37, an operator can retry a failed upload whose original is still in storage and whose upload session has time remaining. Start with the video ID and correlation ID from the failed `upload_finalize` job. Check the scanner is healthy. A job can remain in the history after its creator deletes the video. Leave deleted videos alone.
+From v0.7.37, an operator can enroll a failed upload for a rescan while its original is still in storage and its upload session has time remaining. Start with the video ID and correlation ID from the failed `upload_finalize` job. Check the scanner is healthy. A job can remain in the history after its creator deletes the video. Leave deleted videos alone.
+
+:::caution[Known worker issue in v0.7.37]
+
+The CLI can report `queued for full processing`, then the worker can dead-letter the job with `the retained upload is no longer eligible for recovery` before scanning starts. In v0.7.37 the database wrapper that caches public video lists omits the operations the worker needs for recovery. A real change to the video's eligibility can also produce this message.
+
+Preserve the original object and record the recovery job ID. Repeating `--apply` returns the existing enrollment. Leave the database and queue rows intact for a corrected worker.
+
+:::
 
 In `psql` on the application database, look up the current candidate for that video.
 
