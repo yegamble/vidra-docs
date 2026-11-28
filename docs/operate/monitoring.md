@@ -186,7 +186,9 @@ The worker verifies the original bytes against the recorded checksum and runs no
 
 #### Retry a first recovery attempt declined by v0.7.37
 
-Upgrade the API and the worker to v0.7.38 or later. If the first recovery attempt ended with `the retained upload is no longer eligible for recovery`, find the original recovery audit event for the video. Set `RECOVERY_JOB_ID` to the finalize queue job UUID recorded in that event. Keep the upload, owner, visibility and checksum values from the verified source row.
+Core v0.7.38 introduced `--retry-job`. Upgrade the API and every worker to v0.7.39 or a later qualified release before using it. Vidra v0.7.39 was the first coordinated release to pass qualification with this recovery command. [v0.7.39 release qualification record](https://github.com/yegamble/vidra/blob/8f83d9caf786c19b89e767f47ec25331ccdd6c7b/releases/v0.7.39.json)
+
+If the first recovery attempt ended with `the retained upload is no longer eligible for recovery`, find the original recovery audit event for the video. Set `RECOVERY_JOB_ID` to the finalize queue job UUID recorded in that event. Keep the upload, owner, visibility and checksum values from the verified source row.
 
 ```bash
 ./deploy/compose.sh exec -T api /app/api recover-scan-upload \
