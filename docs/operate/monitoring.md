@@ -184,6 +184,18 @@ The preview checks that the retained object exists and its size matches. It repo
 
 The worker verifies the original bytes against the recorded checksum and runs normal ingestion with fail-closed scanning. Watch the new finalize job in the admin panel, then check playback under the video's current visibility. Repeating an accepted request reports the existing recovery job's state. The first failed job remains in the history.
 
+#### Retry a first recovery attempt declined by v0.7.37
+
+Upgrade the API and the worker to v0.7.38 or later. If the first recovery attempt ended with `the retained upload is no longer eligible for recovery`, find the original recovery audit event for the video. Set `RECOVERY_JOB_ID` to the finalize queue job UUID recorded in that event. Keep the upload, owner, visibility and checksum values from the verified source row.
+
+```bash
+./deploy/compose.sh exec -T api /app/api recover-scan-upload \
+  --upload "$UPLOAD_ID" --owner "$OWNER_ID" --privacy "$PRIVACY" --sha256 "$SHA256" \
+  --retry-job "$RECOVERY_JOB_ID"
+```
+
+Continue only if the preview reports `eligible previously declined job`. Repeat the command with `--apply` to queue the same job for a full scan and media probe. A changed owner, visibility, moderation decision, source identity or expiry can prevent the retry. A later scanner refusal also stops it. The job keeps its attempt count and history, and the retry adds an audit event. [Core recovery runbook](https://github.com/yegamble/vidra-core/blob/32442ce90ba6a81dd07a9a9553acc25acfb72725/docs/operations.md#recovering-an-upload-rejected-during-a-scanner-outage)
+
 ## What to watch after a deploy
 
 ```bash
